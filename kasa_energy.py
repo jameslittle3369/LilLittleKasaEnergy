@@ -310,9 +310,19 @@ async def read_energy(dev: Device, reading: Reading) -> None:
             reading.kwh_last_30d = window_sum(days, today, ROLLING_DAYS)
 
 
+def device_name(dev: Device) -> str:
+    """The device's alias, falling back to its model.
+
+    A Tapo P316M strip reports no alias of its own (only its outlets are
+    named in the app), so without the fallback its outlets would be logged
+    as "None / <outlet>".
+    """
+    return dev.alias or dev.model or "(unnamed)"
+
+
 async def to_reading(dev: Device, alias_prefix: str = "") -> Reading:
     reading = Reading(
-        alias=f"{alias_prefix}{dev.alias or '(unnamed)'}",
+        alias=f"{alias_prefix}{device_name(dev)}",
         host=dev.host,
         device_id=getattr(dev, "device_id", None) or dev.host,
         model=dev.model,
@@ -347,7 +357,7 @@ async def poll(dev: Device) -> list[Reading]:
     # only queues up on the same socket.
     parent = await to_reading(dev)
     # Power strips expose each outlet as a child with its own state and meter.
-    children = [await to_reading(child, alias_prefix=f"{dev.alias} / ") for child in dev.children]
+    children = [await to_reading(child, alias_prefix=f"{device_name(dev)} / ") for child in dev.children]
 
     # An HS300 parent reports the sum of its outlets, so counting both would
     # double the total. Prefer the per-outlet numbers when they are metered.

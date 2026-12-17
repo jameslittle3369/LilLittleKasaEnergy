@@ -4,6 +4,13 @@ Polls every TP-Link Kasa device on the LAN and reports power state plus
 voltage, watts and amps for each one, along with energy consumed today, over
 the rolling last 7 and 30 days, and for the calendar month to date.
 
+Tapo devices work too (for example the P316M power strip; per-outlet meters
+need python-kasa 0.12 or later). They need `KASA_USERNAME`/`KASA_PASSWORD`, the
+TP-Link login the device is registered to, and **Third-Party Compatibility**
+turned on in the Tapo app (Me > Tapo Lab). Without it, newer firmware speaks
+`TPAP` encryption, which python-kasa cannot read: discovery lists the device as
+`UNSUPPORTED ENCRYPTION TPAP`. With it on, the device switches to `KLAP`.
+
 ## Setup
 
 Create from scratch:
@@ -20,7 +27,7 @@ Edit `.env` (see `.env.example` for the full annotated list):
 
 | Variable | Purpose |
 | --- | --- |
-| `KASA_USERNAME` / `KASA_PASSWORD` | TP-Link cloud login. Required only for newer KLAP/AES devices; the current fleet here works without them. |
+| `KASA_USERNAME` / `KASA_PASSWORD` | TP-Link cloud login. Required for newer KLAP/AES devices, including every Tapo device (the P316M). |
 | `KASA_DISCOVERY_TARGET` | Subnet broadcast address. Set to `10.0.0.255` — the devices live on the wired `10.0.0.0/24` network. |
 | `KASA_DISCOVERY_TIMEOUT` | Seconds to listen for replies. Default `5`; `8` is more reliable here. |
 | `KASA_HOSTS` | Optional comma-separated IPs to poll directly, skipping broadcast. |
